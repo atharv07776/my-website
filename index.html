@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FloraPulse | Smart Native Reforestation & Urban Greening Platform</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            forest: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            },
+            emeraldAccent: '#10b981',
+            darkSurface: '#0d171c',
+            darkCard: '#111f26'
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet CSS & JS for Interactive Map -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-[#080d0f] text-slate-100 min-h-screen selection:bg-emerald-500 selection:text-white">
+
+  <!-- ================= TOP TICKER / LIVE STATUS ================= -->
+  <div class="bg-emerald-950/70 border-b border-emerald-800/40 text-xs py-2 px-4 backdrop-blur-md sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="flex h-2.5 w-2.5 relative">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+        </span>
+        <span class="font-medium text-emerald-300">Live Environmental Station:</span>
+        <span id="tickerCityName" class="font-semibold text-white">Delhi NCR, India</span>
+        <span class="text-slate-400">|</span>
+        <span class="text-slate-300">AQI: <strong id="tickerAqiValue" class="text-amber-400 font-bold">284 (Poor)</strong></span>
+        <span class="text-slate-400">|</span>
+        <span class="text-slate-300">Temp: <strong id="tickerTempValue" class="text-emerald-400">26°C</strong></span>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <!-- Quick Presentation Mode Button -->
+        <button id="btnOpenPresentationTop" class="flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-3 py-1 rounded-full text-xs shadow-md shadow-emerald-900/40 transition">
+          <i data-lucide="presentation" class="w-3.5 h-3.5"></i>
+          <span>Presentation Mode</span>
+        </button>
+        <span class="text-slate-400 text-xs hidden md:inline">Lead: <strong>Atharv Kr. Pandey</strong> | Team: <strong>Manvesh, Deepansh, Ankit, Aditya, Azeem</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= MAIN NAVIGATION ================= -->
+  <header class="glass-nav sticky top-8 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-700 flex items-center justify-center text-white shadow-lg shadow-emerald-900/50 group-hover:scale-105 transition transform">
+          <i data-lucide="sprout" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-heading font-black text-2xl tracking-tight text-white group-hover:text-emerald-400 transition">FloraPulse</span>
+            <span class="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Native Eco</span>
+          </div>
+          <p class="text-xs text-slate-400 font-medium">Smart Native Reforestation & AQI Matrix</p>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links -->
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <a href="#dashboard" class="hover:text-emerald-400 transition flex items-center gap-1.5"><i data-lucide="gauge" class="w-4 h-4"></i> Live AQI</a>
+        <a href="#matcher" class="hover:text-emerald-400 transition flex items-center gap-1.5"><i data-lucide="sparkles" class="w-4 h-4"></i> Plant Matcher</a>
+        <a href="#catalog" class="hover:text-emerald-400 transition flex items-center gap-1.5"><i data-lucide="trees" class="w-4 h-4"></i> Native Flora</a>
+        <a href="#guide" class="hover:text-emerald-400 transition flex items-center gap-1.5"><i data-lucide="book-open-check" class="w-4 h-4"></i> How to Plant</a>
+        <a href="#map-section" class="hover:text-emerald-400 transition flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4"></i> Eco-Map</a>
+        <a href="#calculator" class="hover:text-emerald-400 transition flex items-center gap-1.5"><i data-lucide="calculator" class="w-4 h-4"></i> Impact Simulator</a>
+        <a href="#credits" class="hover:text-emerald-400 transition flex items-center gap-1.5"><i data-lucide="award" class="w-4 h-4"></i> Team & Credits</a>
+        <button id="btnOpenSourcesNav" class="hover:text-emerald-400 transition flex items-center gap-1.5 text-slate-300"><i data-lucide="library" class="w-4 h-4"></i> Sources</button>
+      </nav>
+
+      <!-- CTA Buttons -->
+      <div class="flex items-center gap-3">
+        <a href="#matcher" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:scale-105 transform">
+          <i data-lucide="compass" class="w-4 h-4"></i>
+          <span>Find My Plant</span>
+        </a>
+        <button id="btnMobileMenu" class="lg:hidden p-2 text-slate-300 hover:text-white">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Menu Dropdown -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-slate-900 border-b border-slate-800 px-4 py-4 space-y-3">
+      <a href="#dashboard" class="block py-2 text-slate-300 hover:text-emerald-400">Live AQI Dashboard</a>
+      <a href="#matcher" class="block py-2 text-slate-300 hover:text-emerald-400">Interactive Plant Matcher</a>
+      <a href="#catalog" class="block py-2 text-slate-300 hover:text-emerald-400">Native Plant Database</a>
+      <a href="#guide" class="block py-2 text-slate-300 hover:text-emerald-400">Step-by-Step Planting Blueprint</a>
+      <a href="#map-section" class="block py-2 text-slate-300 hover:text-emerald-400">Interactive Regional Map</a>
+      <a href="#calculator" class="block py-2 text-slate-300 hover:text-emerald-400">Carbon & Oxygen Calculator</a>
+      <a href="#credits" class="block py-2 text-slate-300 hover:text-emerald-400">Project Credits & Team</a>
+      <button id="btnOpenSourcesMobile" class="block w-full text-left py-2 text-slate-300 hover:text-emerald-400">Scientific Sources & Citations</button>
+      <button id="btnOpenPresentationMobile" class="w-full flex items-center justify-center gap-2 bg-emerald-600 text-white py-2.5 rounded-xl font-semibold">
+        <i data-lucide="presentation" class="w-4 h-4"></i> Open Presentation Deck
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= HERO SECTION ================= -->
+  <section class="relative pt-12 pb-20 overflow-hidden">
+    <div class="hero-glow"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div class="text-center max-w-3xl mx-auto">
+        <!-- Presentation Badge -->
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full badge-eco mb-6 text-xs sm:text-sm font-medium animate-pulse-slow">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span>Team Lead: Atharv Kr. Pandey • Manvesh, Deepansh, Ankit, Aditya, Azeem</span>
+          <span class="text-emerald-400">✦</span>
+          <span>EcoRoots Reforestation Platform</span>
+        </div>
+
+        <h1 class="font-heading font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-tight text-white mb-6">
+          Grow the <span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-green-400 bg-clip-text text-transparent">Exact Native Tree</span> Tailored for Your Soil & AQI
+        </h1>
+
+        <p class="text-slate-300 text-base sm:text-lg leading-relaxed mb-8">
+          Generic ornamental greening fails because plants cannot survive harsh local microclimates. 
+          <strong>FloraPulse</strong> analyzes your live environmental data, spatial capacity, and native ecology to prescribe resilient bio-filters with guaranteed survival blueprints.
+        </p>
+
+        <!-- Action CTAs -->
+        <div class="flex flex-wrap items-center justify-center gap-4">
+          <a href="#matcher" class="flex items-center gap-2.5 px-6 py-3.5 rounded-xl text-base font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-xl shadow-emerald-500/25 transition transform hover:-translate-y-0.5">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+            <span>Launch Plant Matcher Wizard</span>
+          </a>
+
+          <a href="#dashboard" class="flex items-center gap-2 px-6 py-3.5 rounded-xl text-base font-semibold bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-white transition">
+            <i data-lucide="gauge" class="w-5 h-5 text-emerald-400"></i>
+            <span>Real-time AQI Station</span>
+          </a>
+
+          <button id="btnOpenPresentationHero" class="flex items-center gap-2 px-5 py-3.5 rounded-xl text-base font-semibold bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 transition">
+            <i data-lucide="presentation" class="w-5 h-5 text-amber-400"></i>
+            <span>Slide Pitch Deck</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hero Feature Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-16">
+        <div class="glass-card p-5 rounded-2xl border-l-4 border-l-emerald-500">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
+            <i data-lucide="wind" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-heading font-bold text-lg text-white">Live AQI Adaptation</h3>
+          <p class="text-xs text-slate-400 mt-1">Directly matches trees possessing micro-hair leaves that trap PM2.5, PM10 & VOC smog.</p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl border-l-4 border-l-teal-500">
+          <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-400 flex items-center justify-center mb-3">
+            <i data-lucide="home" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-heading font-bold text-lg text-white">Any Space Fit</h3>
+          <p class="text-xs text-slate-400 mt-1">Whether a 4-sq-ft balcony, terrace pots, road verges, or open farmlands.</p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl border-l-4 border-l-sky-500">
+          <div class="w-10 h-10 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center mb-3">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-heading font-bold text-lg text-white">Zero-Fail Planting</h3>
+          <p class="text-xs text-slate-400 mt-1">Step-by-step soil ratio, pit depth, donut berm, and organic mulching checklists.</p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl border-l-4 border-l-amber-500">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center mb-3">
+            <i data-lucide="map" class="w-5 h-5"></i>
+          </div>
+          <h3 class="font-heading font-bold text-lg text-white">Bioregional Map</h3>
+          <p class="text-xs text-slate-400 mt-1">Geospatial GIS data on native soil strata, annual rainfall, and climate zones.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= REAL-TIME ENVIRONMENTAL & AQI DASHBOARD ================= -->
+  <section id="dashboard" class="py-16 bg-[#0a1115] border-y border-emerald-950/60 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
+            <i data-lucide="activity" class="w-4 h-4"></i> Real-Time Telemetry & Environmental Radar
+          </div>
+          <h2 class="font-heading font-black text-3xl sm:text-4xl text-white">Live Environmental Diagnostics</h2>
+          <p class="text-slate-400 text-sm mt-1 max-w-xl">
+            Air pollutants differ by city. Select your region below to view real-time environmental metrics and the exact botanical bio-shields capable of neutralizing them.
+          </p>
+        </div>
+
+        <!-- City Dropdown Selector -->
+        <div class="flex items-center gap-3 bg-slate-900/90 border border-slate-700 p-2 rounded-2xl">
+          <label for="citySelect" class="text-xs font-semibold text-slate-300 flex items-center gap-1.5 pl-2">
+            <i data-lucide="map-pin" class="w-4 h-4 text-emerald-400"></i> Region:
+          </label>
+          <select id="citySelect" class="bg-slate-800 text-white font-medium text-sm rounded-xl px-4 py-2 border border-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer">
+            <option value="delhi">Delhi NCR (High Particulate Smog)</option>
+            <option value="mumbai">Mumbai (Coastal Humidity & NOx)</option>
+            <option value="bengaluru">Bengaluru (Plateau Corridors)</option>
+            <option value="lucknow">Lucknow (Gangetic Dust & Smoke)</option>
+            <option value="jaipur">Jaipur (Arid Mineral Dust)</option>
+            <option value="kolkata">Kolkata (Industrial Delta Corridors)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dashboard Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Big AQI Meter Gauge Card (4 cols) -->
+        <div class="lg:col-span-4 glass-card p-6 rounded-3xl flex flex-col justify-between relative overflow-hidden border border-emerald-500/20">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold tracking-wider text-slate-400 uppercase">Air Quality Index</span>
+            <span id="dashStatusBadge" class="text-xs font-bold px-3 py-1 rounded-full border text-amber-400 bg-amber-500/10 border-amber-500/30">
+              Poor / Unhealthy
+            </span>
+          </div>
+
+          <div class="my-6 text-center">
+            <div id="dashAqiNumber" class="text-7xl font-black font-heading text-amber-400 tracking-tight">284</div>
+            <div class="text-sm font-medium text-slate-300 mt-1">US-AQI Air Score</div>
+            
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-800 h-3 rounded-full mt-4 overflow-hidden p-0.5 border border-slate-700">
+              <div id="dashAqiBar" class="bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-600 h-full rounded-full transition-all duration-700" style="width: 72%;"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-slate-400 mt-1.5">
+              <span>0 Good</span>
+              <span>100 Mod</span>
+              <span>200 Poor</span>
+              <span>300+ Severe</span>
+            </div>
+          </div>
+
+          <!-- Microclimate Quick Stats -->
+          <div class="grid grid-cols-2 gap-2 pt-4 border-t border-slate-800 text-center">
+            <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+              <div class="text-[11px] text-slate-400">Weather</div>
+              <div id="dashWeatherText" class="font-bold text-sm text-white">Hazy Sunshine</div>
+            </div>
+            <div class="bg-slate-900/60 p-2.5 rounded-xl border border-slate-800">
+              <div class="text-[11px] text-slate-400">Ambient Temp</div>
+              <div id="dashTempText" class="font-bold text-sm text-emerald-400">26°C</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Metric Details Cards (8 cols) -->
+        <div class="lg:col-span-8 flex flex-col justify-between gap-6">
+          <!-- 4 Sensor Cubes -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            <div class="glass-card p-4 rounded-2xl">
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>PM2.5 Level</span>
+                <i data-lucide="cloud-fog" class="w-4 h-4 text-amber-400"></i>
+              </div>
+              <div id="dashPm25" class="text-2xl font-black text-white">142 <span class="text-xs font-normal text-slate-400">µg/m³</span></div>
+              <div class="text-[10px] text-amber-400 mt-1">High Respirable Dust</div>
+            </div>
+
+            <div class="glass-card p-4 rounded-2xl">
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>PM10 Particulates</span>
+                <i data-lucide="wind" class="w-4 h-4 text-orange-400"></i>
+              </div>
+              <div id="dashPm10" class="text-2xl font-black text-white">220 <span class="text-xs font-normal text-slate-400">µg/m³</span></div>
+              <div class="text-[10px] text-orange-400 mt-1">Coarse Road Grit</div>
+            </div>
+
+            <div class="glass-card p-4 rounded-2xl">
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>CO2 Ambience</span>
+                <i data-lucide="flame" class="w-4 h-4 text-rose-400"></i>
+              </div>
+              <div id="dashCo2" class="text-2xl font-black text-white">440 <span class="text-xs font-normal text-slate-400">ppm</span></div>
+              <div class="text-[10px] text-slate-400 mt-1">Above Baseline</div>
+            </div>
+
+            <div class="glass-card p-4 rounded-2xl">
+              <div class="flex items-center justify-between text-slate-400 text-xs mb-1">
+                <span>Green Canopy</span>
+                <i data-lucide="tree-pine" class="w-4 h-4 text-emerald-400"></i>
+              </div>
+              <div id="dashCanopy" class="text-2xl font-black text-white">13.2%</div>
+              <div class="text-[10px] text-emerald-400 mt-1">Target: 33% Cover</div>
+            </div>
+          </div>
+
+          <!-- Botanical Shield Recommendation Box -->
+          <div class="glass-card p-5 rounded-2xl border border-emerald-500/30 bg-emerald-950/20">
+            <div class="flex items-start gap-3">
+              <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="shield-alert" class="w-5 h-5"></i>
+              </div>
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <h4 class="font-bold text-white text-sm">Botanical Bio-Shield Strategy:</h4>
+                  <span id="dashPriorityPollutant" class="text-xs font-medium text-amber-300 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800">
+                    PM2.5 & Fine Particulate Dust
+                  </span>
+                </div>
+                <p id="dashRecommendation" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                  Plant high-surface-area foliage trees like Peepal and Neem to trap suspended particulate matter and absorb vehicular emissions.
+                </p>
+              </div>
+            </div>
+
+            <!-- Top Picks Badges for this City -->
+            <div class="mt-4 pt-3 border-t border-emerald-900/50 flex flex-wrap items-center gap-2">
+              <span class="text-xs font-semibold text-slate-400">Immediate Recommended Plantings:</span>
+              <div id="dashTopPicksList" class="flex flex-wrap gap-2">
+                <!-- Dynamically populated -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Environmental Chart -->
+          <div class="glass-card p-4 rounded-2xl">
+            <div class="flex items-center justify-between mb-3 text-xs text-slate-400">
+              <span class="font-semibold text-slate-300">7-Day Urban AQI vs. Tree Canopy Correlation</span>
+              <span>Telemetry Simulation</span>
+            </div>
+            <div class="h-32 w-full">
+              <canvas id="aqiTrendChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= SMART PLANT MATCHER / WIZARD ================= -->
+  <section id="matcher" class="py-20 relative overflow-hidden">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      
+      <!-- Section Title -->
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
+          <i data-lucide="cpu" class="w-4 h-4"></i> Intelligent Ecological Selector
+        </div>
+        <h2 class="font-heading font-black text-3xl sm:text-4xl text-white">Smart Native Plant Matcher</h2>
+        <p class="text-slate-400 text-sm mt-2">
+          Select your available spatial footprint, sunlight conditions, maintenance schedule, and ecological objective. Our algorithm calculates your top native companion.
+        </p>
+      </div>
+
+      <!-- Matcher Interactive Card Container -->
+      <div class="glass-panel p-6 sm:p-10 rounded-3xl border border-emerald-500/30 shadow-2xl">
+        
+        <!-- Step 1: Available Space -->
+        <div class="mb-8">
+          <label class="block text-sm font-bold text-white mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-black">1</span>
+            Where will you grow this plant? (Space Footprint)
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="groupSpace">
+            <button type="button" data-val="balcony" class="quiz-btn active p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-center text-xs font-medium text-slate-300">
+              <i data-lucide="layout-grid" class="w-5 h-5 mx-auto mb-1.5 text-emerald-400"></i>
+              Balcony / Pots
+            </button>
+            <button type="button" data-val="terrace" class="quiz-btn p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-center text-xs font-medium text-slate-300">
+              <i data-lucide="building-2" class="w-5 h-5 mx-auto mb-1.5 text-emerald-400"></i>
+              Terrace / Rooftop
+            </button>
+            <button type="button" data-val="garden" class="quiz-btn p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-center text-xs font-medium text-slate-300">
+              <i data-lucide="trees" class="w-5 h-5 mx-auto mb-1.5 text-emerald-400"></i>
+              Backyard / Garden
+            </button>
+            <button type="button" data-val="street" class="quiz-btn p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-center text-xs font-medium text-slate-300">
+              <i data-lucide="navigation" class="w-5 h-5 mx-auto mb-1.5 text-emerald-400"></i>
+              Avenue / Street Side
+            </button>
+            <button type="button" data-val="indoor" class="quiz-btn p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-center text-xs font-medium text-slate-300 col-span-2 sm:col-span-1">
+              <i data-lucide="home" class="w-5 h-5 mx-auto mb-1.5 text-emerald-400"></i>
+              Indoor / Room
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 2: Sunlight Exposure -->
+        <div class="mb-8">
+          <label class="block text-sm font-bold text-white mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-black">2</span>
+            Direct Sunlight Exposure:
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3" id="groupSunlight">
+            <button type="button" data-val="full-sun" class="quiz-btn active p-3.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left text-xs font-medium text-slate-300 flex items-center gap-3">
+              <i data-lucide="sun" class="w-6 h-6 text-amber-400 shrink-0"></i>
+              <div>
+                <strong class="text-white block text-sm">Full Direct Sun</strong>
+                <span class="text-slate-400 text-[11px]">> 6 hours of bright sunlight</span>
+              </div>
+            </button>
+            <button type="button" data-val="partial-sun" class="quiz-btn p-3.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left text-xs font-medium text-slate-300 flex items-center gap-3">
+              <i data-lucide="sun-medium" class="w-6 h-6 text-emerald-400 shrink-0"></i>
+              <div>
+                <strong class="text-white block text-sm">Partial / Dappled Sun</strong>
+                <span class="text-slate-400 text-[11px]">3 - 5 hours of morning/filtered light</span>
+              </div>
+            </button>
+            <button type="button" data-val="low-light" class="quiz-btn p-3.5 rounded-xl border border-slate-700 bg-slate-900/80 text-left text-xs font-medium text-slate-300 flex items-center gap-3">
+              <i data-lucide="cloud-sun" class="w-6 h-6 text-sky-400 shrink-0"></i>
+              <div>
+                <strong class="text-white block text-sm">Low Light / Shaded</strong>
+                <span class="text-slate-400 text-[11px]">&lt; 3 hours or bright ambient room</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Maintenance Level -->
+        <div class="mb-8">
+          <label class="block text-sm font-bold text-white mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-black">3</span>
+            Maintenance Schedule / Time:
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="groupMaintenance">
+            <button type="button" data-val="low" class="quiz-btn active p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-left text-xs font-medium text-slate-300 flex items-center gap-3">
+              <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
+              <div>
+                <strong class="text-white block">Low Maintenance (Hardy)</strong>
+                <span class="text-slate-400 text-[11px]">Survives missed waterings, drought tolerant.</span>
+              </div>
+            </button>
+            <button type="button" data-val="medium" class="quiz-btn p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-left text-xs font-medium text-slate-300 flex items-center gap-3">
+              <i data-lucide="heart-handshake" class="w-5 h-5 text-amber-400"></i>
+              <div>
+                <strong class="text-white block">Moderate (Weekly Care)</strong>
+                <span class="text-slate-400 text-[11px]">Regular watering, occasional pruning or feeding.</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Step 4: Ecological Superpower -->
+        <div class="mb-8">
+          <label class="block text-sm font-bold text-white mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-emerald-500 text-slate-950 flex items-center justify-center text-xs font-black">4</span>
+            Primary Ecological Superpower:
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="groupSuperpower">
+            <button type="button" data-val="oxygen" class="quiz-btn active p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-center text-xs font-medium text-slate-300">
+              <i data-lucide="wind" class="w-5 h-5 mx-auto mb-1.5 text-emerald-400"></i>
+              24/7 Oxygen Emission
+            </button>
+            <button type="button" data-val="dust-cooling" class="quiz-btn p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-center text-xs font-medium text-slate-300">
+              <i data-lucide="shield" class="w-5 h-5 mx-auto mb-1.5 text-amber-400"></i>
+              PM2.5 Trap & Heat Cooling
+            </button>
+            <button type="button" data-val="flowering-pollinator" class="quiz-btn p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-center text-xs font-medium text-slate-300">
+              <i data-lucide="flower" class="w-5 h-5 mx-auto mb-1.5 text-rose-400"></i>
+              Fragrance & Butterflies
+            </button>
+            <button type="button" data-val="fruit-medicinal" class="quiz-btn p-3 rounded-xl border border-slate-700 bg-slate-900/80 text-center text-xs font-medium text-slate-300">
+              <i data-lucide="apple" class="w-5 h-5 mx-auto mb-1.5 text-teal-400"></i>
+              Edible Fruits & Ayurvedic
+            </button>
+          </div>
+        </div>
+
+        <!-- Compute Button -->
+        <div class="text-center pt-2">
+          <button id="btnComputeMatch" class="w-full sm:w-auto px-8 py-4 rounded-xl text-base font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-xl shadow-emerald-500/30 transition transform hover:scale-105 inline-flex items-center justify-center gap-2">
+            <i data-lucide="wand-2" class="w-5 h-5"></i>
+            <span>Calculate Top Native Matches</span>
+          </button>
+        </div>
+
+        <!-- Match Results Section (Initially shown with default top picks) -->
+        <div id="matchResultsContainer" class="mt-10 pt-8 border-t border-slate-800">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-heading font-black text-xl text-white flex items-center gap-2">
+              <i data-lucide="trophy" class="w-5 h-5 text-amber-400"></i>
+              <span>Your Ecological Match Results</span>
+            </h3>
+            <span class="text-xs text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-full border border-emerald-500/30 font-medium">
+              Ranked by Climate Survival Score
+            </span>
+          </div>
+
+          <div id="matchCardsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Dynamically populated matches -->
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= NATIVE PLANT CATALOG & EXPLORER ================= -->
+  <section id="catalog" class="py-20 bg-[#0a1115] border-t border-slate-800 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
+          <i data-lucide="book-open" class="w-4 h-4"></i> Comprehensive Botanical Encyclopedia
+        </div>
+        <h2 class="font-heading font-black text-3xl sm:text-4xl text-white">Native Tree & Plant Directory</h2>
+        <p class="text-slate-400 text-sm mt-2">
+          Explore botanical specifications, carbon absorption capacity, oxygen indices, and soil preferences for indigenous Indian species.
+        </p>
+      </div>
+
+      <!-- Search & Filter Controls -->
+      <div class="glass-card p-4 sm:p-5 rounded-2xl mb-8 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+          
+          <!-- Search Bar (5 cols) -->
+          <div class="md:col-span-5 relative">
+            <i data-lucide="search" class="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400"></i>
+            <input type="text" id="plantSearchInput" placeholder="Search by name (e.g. Peepal, Neem, Tulsi)..." class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+          </div>
+
+          <!-- Category Filter (3 cols) -->
+          <div class="md:col-span-3">
+            <select id="filterCategory" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="all">All Growth Types</option>
+              <option value="large-tree">Large Canopy Trees</option>
+              <option value="medium-tree">Medium Trees</option>
+              <option value="shrub">Shrubs & Courtyard</option>
+              <option value="herb">Medicinal Herbs</option>
+              <option value="indoor">Indoor Clean Air</option>
+            </select>
+          </div>
+
+          <!-- Superpower Filter (2 cols) -->
+          <div class="md:col-span-2">
+            <select id="filterSuperpower" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500">
+              <option value="all">All Superpowers</option>
+              <option value="oxygen">High Oxygen</option>
+              <option value="dust-cooling">PM2.5 / Dust Trap</option>
+              <option value="flowering-pollinator">Pollinators & Blooms</option>
+              <option value="fruit-medicinal">Medicinal & Fruits</option>
+            </select>
+          </div>
+
+          <!-- Reset Filter Button (2 cols) -->
+          <div class="md:col-span-2">
+            <button id="btnResetFilters" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-medium text-sm py-2.5 rounded-xl border border-slate-700 transition flex items-center justify-center gap-1.5">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>Reset Filters</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick filter tag pills -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800/80 text-xs text-slate-400">
+          <span class="font-medium text-slate-300">Quick Tags:</span>
+          <button class="quick-tag-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-950 hover:text-emerald-300 border border-slate-700" data-filter="balcony">Balcony Ready</button>
+          <button class="quick-tag-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-950 hover:text-emerald-300 border border-slate-700" data-filter="low-water">Low Water Need</button>
+          <button class="quick-tag-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-950 hover:text-emerald-300 border border-slate-700" data-filter="street">Avenue Shading</button>
+          <button class="quick-tag-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-950 hover:text-emerald-300 border border-slate-700" data-filter="indoor">NASA Clean Air</button>
+          <span id="plantsCountText" class="ml-auto font-semibold text-emerald-400">Showing 16 Native Plants</span>
+        </div>
+      </div>
+
+      <!-- Plants Grid -->
+      <div id="plantsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Rendered dynamically -->
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= INTERACTIVE STEP-BY-STEP PLANTING GUIDE ================= -->
+  <section id="guide" class="py-20 relative">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-14">
+        <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
+          <i data-lucide="check-circle-2" class="w-4 h-4"></i> The 90%+ Sapling Survival System
+        </div>
+        <h2 class="font-heading font-black text-3xl sm:text-4xl text-white">How to Plant & Nurture Guide</h2>
+        <p class="text-slate-400 text-sm mt-2">
+          More than 60% of urban saplings die within six months due to improper pit depth, suffocated roots, or erratic watering. Follow our standardized botanical roadmap below.
+        </p>
+      </div>
+
+      <!-- 5-Step Visual Pipeline -->
+      <div class="grid grid-cols-1 md:grid-cols-5 gap-4 mb-12">
+        <div class="glass-card p-5 rounded-2xl relative border-t-4 border-t-emerald-500">
+          <span class="text-xs font-black text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30">STAGE 1</span>
+          <h4 class="font-bold text-white text-base mt-2">Soil Alchemy</h4>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Mix <strong>50% native soil</strong>, <strong>30% vermicompost</strong>, and <strong>20% coarse river sand</strong>. Add a handful of neem cake powder to deter termites.
+          </p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl relative border-t-4 border-t-teal-500">
+          <span class="text-xs font-black text-teal-400 bg-teal-500/10 px-2 py-0.5 rounded border border-teal-500/30">STAGE 2</span>
+          <h4 class="font-bold text-white text-base mt-2">The Golden Pit</h4>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Dig a pit <strong>twice as wide</strong> as the root ball, but exactly the same depth. Never bury the root collar node below ground level.
+          </p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl relative border-t-4 border-t-sky-500">
+          <span class="text-xs font-black text-sky-400 bg-sky-500/10 px-2 py-0.5 rounded border border-sky-500/30">STAGE 3</span>
+          <h4 class="font-bold text-white text-base mt-2">Gentle Unpotting</h4>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Carefully cut away the nursery polybag with a sharp blade. Never shake off the core soil ball or damage delicate microscopic feeder roots.
+          </p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl relative border-t-4 border-t-amber-500">
+          <span class="text-xs font-black text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">STAGE 4</span>
+          <h4 class="font-bold text-white text-base mt-2">Donut Basin & Soak</h4>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Build a raised 4-inch circular earthen berm around the base (donut shape). Flood once with 15-20 liters of water to collapse underground air bubbles.
+          </p>
+        </div>
+
+        <div class="glass-card p-5 rounded-2xl relative border-t-4 border-t-rose-500">
+          <span class="text-xs font-black text-rose-400 bg-rose-500/10 px-2 py-0.5 rounded border border-rose-500/30">STAGE 5</span>
+          <h4 class="font-bold text-white text-base mt-2">Organic Mulch Shield</h4>
+          <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+            Spread a 3-inch blanket of dry leaves, straw, or wood bark around the tree. This reduces soil evaporation by 70% and feeds beneficial mycorrhizal fungi.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Checklist Widget (Clickable for Confetti) -->
+      <div class="glass-panel p-6 sm:p-8 rounded-3xl border border-emerald-500/30">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h3 class="font-heading font-black text-xl text-white flex items-center gap-2">
+              <i data-lucide="list-checks" class="w-6 h-6 text-emerald-400"></i>
+              <span>Interactive Sapling Planting Checklist</span>
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Click each step as you complete it during your planting session.</p>
+          </div>
+          <div class="text-sm font-semibold text-emerald-400 bg-emerald-950/60 border border-emerald-800 px-3.5 py-1.5 rounded-full inline-flex items-center gap-2">
+            <span>Progress:</span>
+            <span id="checklistProgressText">0 / 5 Completed</span>
+          </div>
+        </div>
+
+        <div class="space-y-3" id="checklistContainer">
+          <div class="checklist-item p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 flex items-center gap-3 cursor-pointer select-none">
+            <div class="check-icon w-6 h-6 rounded-lg border border-slate-600 flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-4 h-4 opacity-0 transition"></i>
+            </div>
+            <div class="text-sm text-slate-200">1. Tested local soil drainage (dug 1-foot hole, filled with water; drained under 2 hours).</div>
+          </div>
+
+          <div class="checklist-item p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 flex items-center gap-3 cursor-pointer select-none">
+            <div class="check-icon w-6 h-6 rounded-lg border border-slate-600 flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-4 h-4 opacity-0 transition"></i>
+            </div>
+            <div class="text-sm text-slate-200">2. Enriched soil with organic vermicompost & neem cake anti-termite powder.</div>
+          </div>
+
+          <div class="checklist-item p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 flex items-center gap-3 cursor-pointer select-none">
+            <div class="check-icon w-6 h-6 rounded-lg border border-slate-600 flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-4 h-4 opacity-0 transition"></i>
+            </div>
+            <div class="text-sm text-slate-200">3. Positioned sapling so root collar sits exactly level with surrounding ground.</div>
+          </div>
+
+          <div class="checklist-item p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 flex items-center gap-3 cursor-pointer select-none">
+            <div class="check-icon w-6 h-6 rounded-lg border border-slate-600 flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-4 h-4 opacity-0 transition"></i>
+            </div>
+            <div class="text-sm text-slate-200">4. Created circular earthen irrigation donut basin and thoroughly saturated the pit.</div>
+          </div>
+
+          <div class="checklist-item p-3.5 rounded-xl border border-slate-700 bg-slate-900/60 flex items-center gap-3 cursor-pointer select-none">
+            <div class="check-icon w-6 h-6 rounded-lg border border-slate-600 flex items-center justify-center shrink-0">
+              <i data-lucide="check" class="w-4 h-4 opacity-0 transition"></i>
+            </div>
+            <div class="text-sm text-slate-200">5. Applied a 3-inch layer of organic dry leaf mulch leaving 2 inches gap from the trunk bark.</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= INTERACTIVE ECO-MAP SECTION ================= -->
+  <section id="map-section" class="py-20 bg-[#0a1115] border-y border-slate-800 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
+        <div>
+          <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
+            <i data-lucide="map" class="w-4 h-4"></i> Geospatial Ecological Intelligence
+          </div>
+          <h2 class="font-heading font-black text-3xl sm:text-4xl text-white">Interactive Regional Eco-Map</h2>
+          <p class="text-slate-400 text-sm mt-1 max-w-xl">
+            Explore native climate zones, soil composition, annual rainfall, and endemic botanical corridors. Click any location pin to view its specific ecological dossier.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-400 font-medium">Quick Center:</span>
+          <button class="map-quick-btn text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300" data-lat="28.6139" data-lng="77.2090" data-zoom="7">North</button>
+          <button class="map-quick-btn text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300" data-lat="19.0760" data-lng="72.8777" data-zoom="7">West</button>
+          <button class="map-quick-btn text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300" data-lat="12.9716" data-lng="77.5946" data-zoom="7">South</button>
+          <button class="map-quick-btn text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300" data-lat="22.5726" data-lng="88.3639" data-zoom="7">East</button>
+        </div>
+      </div>
+
+      <!-- Map & Dossier Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        
+        <!-- Leaflet Map Container (8 cols) -->
+        <div class="lg:col-span-8 glass-card p-3 rounded-3xl overflow-hidden shadow-2xl border border-emerald-500/20">
+          <div id="map"></div>
+        </div>
+
+        <!-- Bioregion Dossier Card (4 cols) -->
+        <div class="lg:col-span-4 glass-card p-6 rounded-3xl flex flex-col justify-between border border-slate-700" id="mapDossier">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Selected Bioregion</span>
+              <span id="dossierAqiBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400">AQI 284</span>
+            </div>
+
+            <h3 id="dossierName" class="font-heading font-black text-2xl text-white mb-2">Northern Alluvial & NCR Region</h3>
+
+            <div class="space-y-3.5 text-xs text-slate-300 mt-4">
+              <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                <span class="text-slate-400 font-semibold block mb-0.5">Climate Type:</span>
+                <span id="dossierClimate" class="text-white font-medium">Composite: Extreme Summers & Cold Foggy Winters</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                <span class="text-slate-400 font-semibold block mb-0.5">Average Rainfall & Soil:</span>
+                <span id="dossierSoilRain" class="text-white font-medium">600 - 800 mm • Sandy Alluvial Loam</span>
+              </div>
+
+              <div class="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
+                <span class="text-slate-400 font-semibold block mb-0.5">Major Ecological Challenge:</span>
+                <span id="dossierChallenge" class="text-amber-300">Severe winter PM2.5 spikes, vehicular smog, and urban heat island effect.</span>
+              </div>
+
+              <div>
+                <span class="text-slate-400 font-semibold block mb-2">Recommended Native Species:</span>
+                <div id="dossierTrees" class="flex flex-wrap gap-1.5">
+                  <!-- Badges populated dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 mt-4 border-t border-slate-800 text-center">
+            <a href="#matcher" class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-400 hover:text-emerald-300">
+              <span>Find Trees for this Region</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= VIRTUAL CARBON & OXYGEN IMPACT CALCULATOR ================= -->
+  <section id="calculator" class="py-20 relative">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <!-- Section Header -->
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <div class="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 uppercase tracking-widest mb-2">
+          <i data-lucide="line-chart" class="w-4 h-4"></i> Quantifiable Eco-Metrics
+        </div>
+        <h2 class="font-heading font-black text-3xl sm:text-4xl text-white">Virtual Tree Impact Simulator</h2>
+        <p class="text-slate-400 text-sm mt-2">
+          Slide the controls to calculate the cumulative carbon sequestered, oxygen generated, and ambient microclimate cooling achieved by planting native trees.
+        </p>
+      </div>
+
+      <div class="glass-panel p-6 sm:p-10 rounded-3xl border border-emerald-500/30">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          
+          <!-- Controls (5 cols) -->
+          <div class="lg:col-span-5 space-y-6">
+            <div>
+              <div class="flex justify-between items-center text-sm font-bold text-white mb-2">
+                <span>Number of Native Trees to Plant:</span>
+                <span id="calcTreesCount" class="text-emerald-400 text-lg font-black">15 Trees</span>
+              </div>
+              <input type="range" id="sliderTrees" min="1" max="200" value="15" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500">
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>1 Tree</span>
+                <span>50</span>
+                <span>100</span>
+                <span>200 Trees</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-center text-sm font-bold text-white mb-2">
+                <span>Growth Horizon (Years):</span>
+                <span id="calcYearsCount" class="text-amber-400 text-lg font-black">5 Years</span>
+              </div>
+              <input type="range" id="sliderYears" min="1" max="25" value="5" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-amber-500">
+              <div class="flex justify-between text-[11px] text-slate-400 mt-1">
+                <span>1 Year</span>
+                <span>5 Years</span>
+                <span>15 Years</span>
+                <span>25 Years</span>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-900/80 border border-slate-800 text-xs text-slate-300 space-y-1">
+              <strong class="text-white block font-semibold">Native Tree Multiplier:</strong>
+              <p>Native species store 40% more carbon and support up to 10× more indigenous pollinators than invasive alien species.</p>
+            </div>
+
+            <button id="btnPledgeCertificate" class="w-full py-3.5 rounded-xl font-bold text-sm bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/20 transition flex items-center justify-center gap-2">
+              <i data-lucide="file-badge" class="w-4 h-4"></i>
+              <span>Generate My Green Pledge Certificate</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Output Counters (7 cols) -->
+          <div class="lg:col-span-7 grid grid-cols-2 gap-4">
+            
+            <div class="glass-card p-5 rounded-2xl border-l-4 border-l-emerald-500">
+              <div class="text-xs text-slate-400 font-medium">CO2 Sequestered</div>
+              <div id="statCo2" class="text-3xl sm:text-4xl font-heading font-black text-emerald-400 my-1">1,500 <span class="text-sm font-normal text-slate-400">kg</span></div>
+              <div class="text-[11px] text-slate-400">Equal to offsetting 6,200 km of car emissions!</div>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl border-l-4 border-l-sky-500">
+              <div class="text-xs text-slate-400 font-medium">Clean Oxygen Produced</div>
+              <div id="statO2" class="text-3xl sm:text-4xl font-heading font-black text-sky-400 my-1">8,760 <span class="text-sm font-normal text-slate-400">Liters</span></div>
+              <div class="text-[11px] text-slate-400">Sustains 12 humans daily breathing quota.</div>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl border-l-4 border-l-amber-500">
+              <div class="text-xs text-slate-400 font-medium">Ambient Heat Cooling</div>
+              <div id="statCooling" class="text-3xl sm:text-4xl font-heading font-black text-amber-400 my-1">-2.4 <span class="text-sm font-normal text-slate-400">°C</span></div>
+              <div class="text-[11px] text-slate-400">Microclimate evapotranspiration cooling.</div>
+            </div>
+
+            <div class="glass-card p-5 rounded-2xl border-l-4 border-l-teal-500">
+              <div class="text-xs text-slate-400 font-medium">Native Birds & Bees Supported</div>
+              <div id="statBirds" class="text-3xl sm:text-4xl font-heading font-black text-teal-400 my-1">45+ <span class="text-sm font-normal text-slate-400">Species</span></div>
+              <div class="text-[11px] text-slate-400">Keystone nesting & nectar habitats.</div>
+            </div>
+
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= PROJECT CREDITS & TEAM SHOWCASE ================= -->
+  <section id="credits" class="py-20 bg-gradient-to-b from-[#0a1115] to-[#060a0c] border-t border-slate-800 relative">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+      
+      <!-- Section Badge -->
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-6">
+        <i data-lucide="award" class="w-4 h-4 text-emerald-400"></i> Academic & Innovation Showcase
+      </div>
+
+      <h2 class="font-heading font-black text-3xl sm:text-4xl text-white mb-3">Project Leadership & Credits</h2>
+      <p class="text-slate-400 text-sm max-w-xl mx-auto mb-12">
+        This platform was conceptualized, researched, and engineered for presentation to advance civic native afforestation and environmental data transparency.
+      </p>
+
+      <!-- Principal Lead Card -->
+      <div class="glass-panel p-8 sm:p-10 rounded-3xl border border-emerald-500/40 max-w-4xl mx-auto relative overflow-hidden shadow-2xl">
+        <div class="absolute -right-16 -top-16 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-48 h-48 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+        <!-- Leader Card -->
+        <div class="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-900 to-emerald-950/80 border border-emerald-500/50 max-w-2xl mx-auto mb-8 shadow-xl">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-400 to-emerald-700 flex items-center justify-center text-white text-2xl mx-auto shadow-lg shadow-emerald-900/60 mb-3">
+            👑
+          </div>
+          <span class="inline-block text-[10px] uppercase font-black tracking-widest px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 mb-1">
+            Team Leader
+          </span>
+          <h3 class="font-heading font-black text-2xl sm:text-3xl text-white tracking-wide uppercase mt-1">
+            Atharv Kr. Pandey
+          </h3>
+          <p class="text-xs sm:text-sm text-emerald-400 font-medium mt-1">
+            Lead Project Architecture, Botanical Research & Environmental Platform Engineering
+          </p>
+        </div>
+
+        <!-- Team Members Grid -->
+        <div class="mb-8">
+          <div class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 flex items-center justify-center gap-2">
+            <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i> Core Project Team Members
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-left">
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-emerald-500/50 transition">
+              <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-2 font-bold text-sm">
+                MR
+              </div>
+              <span class="text-[10px] text-slate-400 uppercase font-semibold block">Team Member</span>
+              <h4 class="font-bold text-white text-sm">Manvesh Pratap Rao</h4>
+              <p class="text-[11px] text-emerald-400 mt-0.5">Data & Systems Architecture</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-emerald-500/50 transition">
+              <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-2 font-bold text-sm">
+                DP
+              </div>
+              <span class="text-[10px] text-slate-400 uppercase font-semibold block">Team Member</span>
+              <h4 class="font-bold text-white text-sm">Deepansh</h4>
+              <p class="text-[11px] text-emerald-400 mt-0.5">Botanical Analytics & Guides</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-emerald-500/50 transition">
+              <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-2 font-bold text-sm">
+                AK
+              </div>
+              <span class="text-[10px] text-slate-400 uppercase font-semibold block">Team Member</span>
+              <h4 class="font-bold text-white text-sm">Ankit Kumar</h4>
+              <p class="text-[11px] text-emerald-400 mt-0.5">GIS Eco-Mapping & Climate Data</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-emerald-500/50 transition">
+              <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-2 font-bold text-sm">
+                AS
+              </div>
+              <span class="text-[10px] text-slate-400 uppercase font-semibold block">Team Member</span>
+              <h4 class="font-bold text-white text-sm">Aditya Singh</h4>
+              <p class="text-[11px] text-emerald-400 mt-0.5">UI/UX & Interactive Design</p>
+            </div>
+
+            <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-emerald-500/50 transition">
+              <div class="w-9 h-9 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center mb-2 font-bold text-sm">
+                AZ
+              </div>
+              <span class="text-[10px] text-slate-400 uppercase font-semibold block">Team Member</span>
+              <h4 class="font-bold text-white text-sm">Azeem Khan</h4>
+              <p class="text-[11px] text-emerald-400 mt-0.5">Environmental Field Research</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="my-6 py-4 px-6 rounded-2xl bg-slate-900/80 border border-slate-800 text-slate-300 text-xs sm:text-sm leading-relaxed text-left max-w-2xl mx-auto">
+          <p class="italic text-emerald-300/90 font-medium mb-2">"True reforestation is not merely planting trees; it is restoring the evolutionary harmony between native soil, indigenous pollinators, and the air our communities breathe every day."</p>
+          <div class="text-[11px] text-slate-400">— Project Vision Statement • EcoRoots / FloraPulse</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left pt-2 text-xs">
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <span class="text-emerald-400 font-bold block">1. Native Botany</span>
+            <span class="text-slate-400">Database of high-survival indigenous species.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <span class="text-amber-400 font-bold block">2. Real-Time AQI</span>
+            <span class="text-slate-400">Sensor-linked pollutant bio-filtration.</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-950/60 border border-slate-800">
+            <span class="text-sky-400 font-bold block">3. Survival Blueprints</span>
+            <span class="text-slate-400">Standardized pit & mulching protocols.</span>
+          </div>
+        </div>
+
+        <div class="mt-8 pt-6 border-t border-slate-800 flex flex-wrap items-center justify-center gap-4">
+          <button id="btnOpenPresentationFooter" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-2">
+            <i data-lucide="presentation" class="w-4 h-4"></i>
+            <span>Launch Presentation Pitch Deck</span>
+          </button>
+          <a href="#matcher" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 transition flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-400"></i>
+            <span>Try Plant Matcher</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="bg-[#05080a] border-t border-slate-900 py-10 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-center md:text-left">
+      <div>
+        <div class="flex items-center justify-center md:justify-start gap-2 text-slate-300 font-bold text-sm mb-1">
+          <i data-lucide="sprout" class="w-4 h-4 text-emerald-400"></i>
+          <span>FloraPulse & EcoRoots Platform</span>
+        </div>
+        <p>Built for presentation & academic demonstration. Credits: <strong>Atharv Kr. Pandey (Team Leader), Manvesh Pratap Rao, Deepansh, Ankit Kumar, Aditya Singh, Azeem Khan</strong>.</p>
+      </div>
+
+      <div class="flex items-center gap-6">
+        <a href="#dashboard" class="hover:text-emerald-400 transition">AQI Station</a>
+        <a href="#matcher" class="hover:text-emerald-400 transition">Plant Matcher</a>
+        <a href="#catalog" class="hover:text-emerald-400 transition">Encyclopedia</a>
+        <a href="#map-section" class="hover:text-emerald-400 transition">Eco-Map</a>
+        <a href="#credits" class="hover:text-emerald-400 transition">Team</a>
+        <button id="btnOpenSourcesFooter" class="hover:text-emerald-400 transition flex items-center gap-1 text-emerald-400/90 font-medium"><i data-lucide="library" class="w-3.5 h-3.5"></i> Sources & Citations</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= PRESENTATION SLIDE OVERLAY MODAL ================= -->
+  <div id="presentationModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-[#0b1419] border border-emerald-500/40 w-full max-w-4xl rounded-3xl p-6 sm:p-10 shadow-2xl relative flex flex-col justify-between min-h-[520px] slide-enter">
+      
+      <!-- Top Slide Bar -->
+      <div class="flex items-center justify-between border-b border-slate-800 pb-4 mb-6">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-emerald-400 animate-ping"></span>
+          <span id="slideTag" class="text-xs font-bold text-emerald-400 uppercase tracking-widest">Slide 01 • Introduction</span>
+        </div>
+        
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-slate-400">Use <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-800 rounded border border-slate-700 text-slate-300">→</kbd> to navigate</span>
+          <button id="btnClosePresentation" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Slide Main Dynamic Body -->
+      <div class="my-auto">
+        <h2 id="slideTitle" class="font-heading font-black text-2xl sm:text-4xl text-white mb-2">EcoRoots & FloraPulse</h2>
+        <p id="slideSubtitle" class="text-emerald-400 text-sm sm:text-base font-medium mb-6">Smart Native Reforestation & Urban Greening Platform</p>
+        <div id="slideContent" class="text-slate-300 text-sm">
+          <!-- Populated from data.js -->
+        </div>
+      </div>
+
+      <!-- Slide Bottom Navigation Bar -->
+      <div class="border-t border-slate-800 pt-5 mt-6 flex items-center justify-between">
+        <button id="btnPrevSlide" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 transition flex items-center gap-1.5">
+          <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
+        </button>
+
+        <!-- Slide Indicators / Dots -->
+        <div id="slideDotsContainer" class="flex items-center gap-2">
+          <!-- Dots dynamically updated -->
+        </div>
+
+        <button id="btnNextSlide" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition flex items-center gap-1.5">
+          Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= PLANT DETAIL & BLUEPRINT MODAL ================= -->
+  <div id="plantDetailModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-[#0b1419] border border-emerald-500/30 w-full max-w-3xl rounded-3xl p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto slide-enter">
+      
+      <button id="btnClosePlantModal" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="flex flex-col sm:flex-row gap-6 items-start">
+        <img id="modalPlantImage" src="" alt="Plant" class="w-full sm:w-48 h-48 object-cover rounded-2xl border border-slate-700 shrink-0">
+        <div class="space-y-2">
+          <span id="modalPlantBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full badge-eco">Champion Oxygen Producer</span>
+          <h2 id="modalPlantCommonName" class="font-heading font-black text-2xl sm:text-3xl text-white">Peepal / Sacred Fig</h2>
+          <div class="text-sm font-medium text-emerald-400 italic">
+            <span id="modalPlantBotanicalName">Ficus religiosa</span> • <span id="modalPlantHindiName" class="not-italic text-slate-300">पीपल</span>
+          </div>
+          <p id="modalPlantDesc" class="text-xs sm:text-sm text-slate-300 leading-relaxed pt-1">
+            Revered for releasing oxygen 24/7.
+          </p>
+        </div>
+      </div>
+
+      <!-- Quick Specs Radar Bar -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-6 pt-4 border-t border-slate-800 text-xs">
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+          <span class="text-slate-400 block mb-0.5">Oxygen Output:</span>
+          <span id="modalPlantO2" class="font-bold text-emerald-400">⭐⭐⭐⭐⭐</span>
+        </div>
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+          <span class="text-slate-400 block mb-0.5">Carbon Sink:</span>
+          <span id="modalPlantCarbon" class="font-bold text-teal-400">⭐⭐⭐⭐⭐</span>
+        </div>
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+          <span class="text-slate-400 block mb-0.5">Dust & PM2.5:</span>
+          <span id="modalPlantDust" class="font-bold text-amber-400">⭐⭐⭐⭐⭐</span>
+        </div>
+        <div class="bg-slate-900/80 p-3 rounded-xl border border-slate-800">
+          <span class="text-slate-400 block mb-0.5">Mature Height:</span>
+          <span id="modalPlantHeight" class="font-bold text-white">20 - 30 m</span>
+        </div>
+      </div>
+
+      <!-- Planting Blueprint Box -->
+      <div class="p-5 rounded-2xl bg-emerald-950/20 border border-emerald-500/30 space-y-3">
+        <h4 class="font-bold text-sm text-white flex items-center gap-2">
+          <i data-lucide="book-open" class="w-4 h-4 text-emerald-400"></i>
+          <span>Standardized Planting Blueprint</span>
+        </h4>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300">
+          <div><strong class="text-emerald-300">Ideal Pit Size:</strong> <span id="modalPlantPit">3 ft x 3 ft x 3 ft</span></div>
+          <div><strong class="text-emerald-300">Soil Mixture:</strong> <span id="modalPlantSoil">50% Soil + 30% Compost + 20% Sand</span></div>
+          <div><strong class="text-emerald-300">Planting Spacing:</strong> <span id="modalPlantSpacing">6-8 meters from foundations</span></div>
+          <div><strong class="text-emerald-300">Watering Schedule:</strong> <span id="modalPlantWatering">Every 2 days initial month</span></div>
+        </div>
+        <div class="pt-2 border-t border-emerald-900/50 text-xs text-amber-300">
+          <strong>Botanist's Pro-Tip:</strong> <span id="modalPlantProTip">Grow in large terrace containers if ground is limited.</span>
+        </div>
+      </div>
+
+      <div class="mt-6 flex justify-end gap-3">
+        <button id="btnModalAddPlan" class="px-5 py-2.5 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition flex items-center gap-1.5">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Save to My Planting Blueprint</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= GREEN PLEDGE CERTIFICATE MODAL ================= -->
+  <div id="pledgeModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-[#0f1d24] border-2 border-emerald-400 w-full max-w-xl rounded-3xl p-8 shadow-2xl relative text-center slide-enter">
+      <button id="btnClosePledgeModal" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+
+      <div class="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 border-2 border-emerald-400 flex items-center justify-center text-3xl mb-4">
+        🌱
+      </div>
+
+      <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Official Reforestation Commitment</span>
+      <h3 class="font-heading font-black text-2xl text-white mt-1">Green Citizen Certificate of Honor</h3>
+      
+      <p class="text-xs text-slate-300 mt-2">
+        This certifies that the bearer has pledged to plant and nurture indigenous native species with the FloraPulse EcoRoots Initiative.
+      </p>
+
+      <div class="my-5 p-4 rounded-2xl bg-slate-900/90 border border-slate-700 text-left space-y-2 text-xs">
+        <div class="flex justify-between border-b border-slate-800 pb-1.5">
+          <span class="text-slate-400">Pledged Native Trees:</span>
+          <span id="certTreesPledged" class="font-bold text-emerald-400">15 Native Saplings</span>
+        </div>
+        <div class="flex justify-between border-b border-slate-800 pb-1.5">
+          <span class="text-slate-400">Estimated 5-Year Carbon Offset:</span>
+          <span id="certCo2" class="font-bold text-teal-400">1,500 kg CO2</span>
+        </div>
+        <div class="flex justify-between">
+          <span class="text-slate-400">Clean Oxygen Generation:</span>
+          <span id="certO2" class="font-bold text-sky-400">8,760 Liters</span>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-slate-400 border-t border-slate-800 pt-3">
+        Project Presented by <strong>Atharv Kr. Pandey (Team Leader), Manvesh Pratap Rao, Deepansh, Ankit Kumar, Aditya Singh, Azeem Khan</strong> • 2026
+      </div>
+
+      <button onclick="window.print()" class="mt-5 px-6 py-2.5 rounded-xl font-bold text-xs bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition inline-flex items-center gap-1.5">
+        <i data-lucide="printer" class="w-4 h-4"></i> Print / Save Certificate
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= SCIENTIFIC SOURCES & CITATIONS MODAL ================= -->
+  <div id="sourcesModal" class="fixed inset-0 z-50 hidden modal-backdrop flex items-center justify-center p-4">
+    <div class="bg-[#0b1419] border border-emerald-500/40 w-full max-w-4xl rounded-3xl p-6 sm:p-8 shadow-2xl relative max-h-[90vh] overflow-y-auto slide-enter">
+      
+      <button id="btnCloseSourcesModal" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="flex items-center gap-3 mb-2">
+        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
+          <i data-lucide="library" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Institutional Reference Framework</span>
+          <h2 class="font-heading font-black text-2xl sm:text-3xl text-white">Scientific Sources & Data Citations</h2>
+        </div>
+      </div>
+
+      <p class="text-xs sm:text-sm text-slate-300 mb-6 leading-relaxed">
+        The botanical species classifications, real-time AQI breakpoints, soil mix ratios, and pollution bio-filtration ratings on <strong>FloraPulse</strong> are synthesized from the following institutional bodies, peer-reviewed literature, and environmental frameworks:
+      </p>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        
+        <!-- Category 1 -->
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2">
+          <div class="flex items-center gap-2 text-emerald-400 font-bold text-sm">
+            <i data-lucide="wind" class="w-4 h-4"></i>
+            <span>1. Air Quality & Telemetry Framework</span>
+          </div>
+          <ul class="text-slate-300 space-y-2 text-[11px] leading-relaxed">
+            <li>
+              <strong class="text-white block">CPCB (Central Pollution Control Board, MoEFCC)</strong>
+              National Air Quality Index (NAQI) technical report and standard concentration breakpoints for PM2.5, PM10, SO2, NO2, and CO.
+            </li>
+            <li>
+              <strong class="text-white block">SAFAR-India (Ministry of Earth Sciences)</strong>
+              System of Air Quality and Weather Forecasting And Research — urban emissions dispersion modeling across metropolitan zones.
+            </li>
+            <li>
+              <strong class="text-white block">US Environmental Protection Agency (EPA)</strong>
+              Technical Assistance Document for the Reporting of Daily Air Quality (EPA-454/B-18-007) standardizing US-AQI algorithms.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Category 2 -->
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2">
+          <div class="flex items-center gap-2 text-teal-400 font-bold text-sm">
+            <i data-lucide="trees" class="w-4 h-4"></i>
+            <span>2. Native Botany & Forest Ecology</span>
+          </div>
+          <ul class="text-slate-300 space-y-2 text-[11px] leading-relaxed">
+            <li>
+              <strong class="text-white block">Botanical Survey of India (BSI, Kolkata)</strong>
+              Flora of India taxonomic volumes & Champion & Seth classification of Indian Forest Types for verifying endemic status.
+            </li>
+            <li>
+              <strong class="text-white block">Forest Survey of India (FSI, Dehradun)</strong>
+              India State of Forest Report (ISFR) canopy density metrics, bioregional forest covers, and urban green cover deficit thresholds.
+            </li>
+            <li>
+              <strong class="text-white block">ICFRE (Indian Council of Forestry Research & Education)</strong>
+              Native tree root depth profiles, mature crown spreads, and drought resistance indices of <em>Ficus religiosa</em>, <em>Azadirachta indica</em>, and <em>Cassia fistula</em>.
+            </li>
+          </ul>
+        </div>
+
+        <!-- Category 3 -->
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2">
+          <div class="flex items-center gap-2 text-amber-400 font-bold text-sm">
+            <i data-lucide="shield-check" class="w-4 h-4"></i>
+            <span>3. Air Pollution Tolerance & Bio-Filtration</span>
+          </div>
+          <ul class="text-slate-300 space-y-2 text-[11px] leading-relaxed">
+            <li>
+              <strong class="text-white block">CSIR - National Botanical Research Institute (NBRI, Lucknow)</strong>
+              Green Belt Development guidelines using the Air Pollution Tolerance Index (APTI = [A(T + P) + R] / 10) evaluating leaf extract pH, relative water content, ascorbic acid, and chlorophyll.
+            </li>
+            <li>
+              <strong class="text-white block">NASA Clean Air Study (Wolverton et al., 1989)</strong>
+              "Interior Landscape Plants for Indoor Air Pollution Abatement", certifying volatile organic chemical (VOC) abatement by species like <em>Sansevieria trifasciata</em>.
+            </li>
+            <li>
+              <strong class="text-white block">Crassulacean Acid Metabolism (CAM) Respiration Studies</strong>
+              Biochemical research on nocturnal stomatal opening and continuous 24h oxygen emission in Sacred Fig (Peepal).
+            </li>
+          </ul>
+        </div>
+
+        <!-- Category 4 -->
+        <div class="p-4 rounded-2xl bg-slate-900/90 border border-slate-700/80 space-y-2">
+          <div class="flex items-center gap-2 text-sky-400 font-bold text-sm">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            <span>4. Silviculture, Soil Mix & Agro-Ecology</span>
+          </div>
+          <ul class="text-slate-300 space-y-2 text-[11px] leading-relaxed">
+            <li>
+              <strong class="text-white block">ICAR - Indian Agricultural Research Institute (IARI, Pusa)</strong>
+              Substrate ratio guidelines (50% local topsoil, 30% organic vermicompost, 20% coarse sand), neem cake powder anti-termite treatment, and donut berm irrigation.
+            </li>
+            <li>
+              <strong class="text-white block">FAO (Food & Agriculture Organization, United Nations)</strong>
+              Urban and Peri-Urban Forestry (UPF) framework for mitigating Urban Heat Island (UHI) microclimates by 2°C to 8°C.
+            </li>
+            <li>
+              <strong class="text-white block">National Medicinal Plants Board (NMPB, Ministry of AYUSH)</strong>
+              Nutraceutical, antimicrobial, and adaptogenic phytochemical profiles of <em>Ocimum sanctum</em>, <em>Moringa oleifera</em>, and <em>Phyllanthus emblica</em>.
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="mt-6 p-3 bg-emerald-950/30 border border-emerald-800/40 rounded-xl text-xs text-slate-300 flex items-center justify-between">
+        <span>Curated for Presentation by <strong>Atharv Kr. Pandey (Team Leader) & Team</strong></span>
+        <button onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-medium text-xs transition flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print Bibliography
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-emerald-600 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2 text-xs font-semibold pointer-events-none">
+    <i data-lucide="check-circle" class="w-4 h-4"></i>
+    <span id="toastMessage">Action completed!</span>
+  </div>
+
+  <!-- App Data & Scripts -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
